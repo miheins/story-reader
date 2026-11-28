@@ -222,7 +222,11 @@ a.who:not([href]){cursor:default}
 /* size: four buttons, each showing Aa at the size slides will use, in the chosen reading face */
 .sizeseg{display:flex}.sizeseg .st-seg__opt{flex:1;min-width:0;justify-content:center;height:52px;padding:0}
 .szaa{font-family:var(--rf);line-height:1;font-weight:400}
-.sheet .sample{font-family:var(--rf);font-size:var(--rs);line-height:var(--rl);font-weight:400;color:var(--ink);border-top:1px solid var(--rule);padding-top:14px;margin:0;hyphens:auto;text-wrap:pretty}
+.setsample{margin:0 calc(-1 * max(20px,env(safe-area-inset-right,0px))) 0 calc(-1 * max(20px,env(safe-area-inset-left,0px)));padding:26px max(34px,env(safe-area-inset-right,0px)) 30px max(34px,env(safe-area-inset-left,0px));
+  background:var(--bg);border-block:1px solid var(--border)}
+.setsample .txt{max-width:30em;margin:0 auto}
+.sheet .setsample p{font:inherit;color:inherit;margin:0}
+.sheet .setsample p + p{margin-top:.7em}
 .phead{display:flex;justify-content:space-between;align-items:center}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:st}
 .steps li{counter-increment:st;display:flex;align-items:center;gap:12px;min-height:36px;font-size:15px;color:var(--fg)}
@@ -592,6 +596,15 @@ input.st-input:focus-visible,textarea.st-input:focus-visible{border-color:var(--
 <div class="sheet" id="setSheet" hidden role="dialog" aria-modal="true" aria-labelledby="setTitle">
   <div class="in">
     <div class="st-dialog__head"><h2 class="st-dialog__title" id="setTitle">Reading</h2><button type="button" class="st-icon-btn st-icon-btn--sm" id="setX" aria-label="Close" title="Close"><svg class="st-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="set"><span class="st-field__label" id="lTheme">Theme</span>
+      <div class="st-seg tseg" role="radiogroup" aria-labelledby="lTheme" id="segTheme">
+        <label class="st-seg__opt"><input type="radio" name="theme" value="auto" class="st-seg__input"><span class="tdot" style="background:linear-gradient(90deg,#FFFFFF 50%,#190E10 50%)"></span>Auto</label>
+        <label class="st-seg__opt"><input type="radio" name="theme" value="light" class="st-seg__input"><span class="tdot" style="background:#FFFFFF"></span>Light</label>
+        <label class="st-seg__opt"><input type="radio" name="theme" value="sage" class="st-seg__input"><span class="tdot" style="background:#B9C1B8"></span>Sage</label>
+        <label class="st-seg__opt"><input type="radio" name="theme" value="stone" class="st-seg__input"><span class="tdot" style="background:#5E5E5E"></span>Stone</label>
+        <label class="st-seg__opt"><input type="radio" name="theme" value="dusk" class="st-seg__input"><span class="tdot" style="background:#2B2A27"></span>Dusk</label>
+        <label class="st-seg__opt"><input type="radio" name="theme" value="dark" class="st-seg__input"><span class="tdot" style="background:#190E10"></span>Dark</label>
+      </div></div>
     <div class="set"><span class="st-field__label" id="lFace">Typeface</span>
       <div class="st-seg faceseg" role="radiogroup" aria-labelledby="lFace" id="segFace">
         <label class="st-seg__opt"><input type="radio" name="face" value="serif" class="st-seg__input"><span style="font-family:var(--f-serif)">Newsreader</span></label>
@@ -608,33 +621,27 @@ input.st-input:focus-visible,textarea.st-input:focus-visible{border-color:var(--
         <label class="st-seg__opt" title="Extra large, 28 px"><input type="radio" name="size" value="4" class="st-seg__input" aria-label="Extra large"><span class="szaa" style="font-size:28px">Aa</span></label>
         <label class="st-seg__opt" title="Largest, 31 px"><input type="radio" name="size" value="5" class="st-seg__input" aria-label="Largest"><span class="szaa" style="font-size:31px">Aa</span></label>
       </div></div>
-    <div class="set"><span class="st-field__label" id="lNotePos">Note button</span>
-      <div class="st-seg" role="radiogroup" aria-labelledby="lNotePos" id="segNotePos">
-        <label class="st-seg__opt"><input type="radio" name="notepos" value="bottom" class="st-seg__input">Bottom right</label>
-        <label class="st-seg__opt"><input type="radio" name="notepos" value="top" class="st-seg__input">Top bar</label>
-      </div></div>
-    <div class="set"><span class="st-field__label" id="lFit">Slide text</span>
-      <div class="st-seg" role="radiogroup" aria-labelledby="lFit" id="segFit">
-        <label class="st-seg__opt"><input type="radio" name="fit" value="same" class="st-seg__input">Same size</label>
-        <label class="st-seg__opt"><input type="radio" name="fit" value="fit" class="st-seg__input">Larger when short</label>
-      </div></div>
     <div class="set"><span class="st-field__label" id="lLh">Line spacing</span>
       <div class="st-seg" role="radiogroup" aria-labelledby="lLh" id="segLh">
         <label class="st-seg__opt"><input type="radio" name="lh" value="0" class="st-seg__input">Snug</label>
         <label class="st-seg__opt"><input type="radio" name="lh" value="1" class="st-seg__input">Even</label>
         <label class="st-seg__opt"><input type="radio" name="lh" value="2" class="st-seg__input">Open</label>
       </div></div>
-    <div class="set"><span class="st-field__label" id="lTheme">Theme</span>
-      <div class="st-seg tseg" role="radiogroup" aria-labelledby="lTheme" id="segTheme">
-        <label class="st-seg__opt"><input type="radio" name="theme" value="auto" class="st-seg__input"><span class="tdot" style="background:linear-gradient(90deg,#FFFFFF 50%,#190E10 50%)"></span>Auto</label>
-        <label class="st-seg__opt"><input type="radio" name="theme" value="light" class="st-seg__input"><span class="tdot" style="background:#FFFFFF"></span>Light</label>
-        <label class="st-seg__opt"><input type="radio" name="theme" value="sage" class="st-seg__input"><span class="tdot" style="background:#B9C1B8"></span>Sage</label>
-        <label class="st-seg__opt"><input type="radio" name="theme" value="stone" class="st-seg__input"><span class="tdot" style="background:#5E5E5E"></span>Stone</label>
-        <label class="st-seg__opt"><input type="radio" name="theme" value="dusk" class="st-seg__input"><span class="tdot" style="background:#2B2A27"></span>Dusk</label>
-        <label class="st-seg__opt"><input type="radio" name="theme" value="dark" class="st-seg__input"><span class="tdot" style="background:#190E10"></span>Dark</label>
+    <div class="setsample" aria-label="Preview"><div class="txt" lang="en">
+      <p>A comfortable page holds about sixty-five characters to the line, with enough space between lines that the eye finds the next one without searching.</p>
+      <p>This is how a slide will read.</p>
+    </div></div>
+    <div class="set"><span class="st-field__label" id="lFit">Slide text</span>
+      <div class="st-seg" role="radiogroup" aria-labelledby="lFit" id="segFit">
+        <label class="st-seg__opt"><input type="radio" name="fit" value="same" class="st-seg__input">Same size</label>
+        <label class="st-seg__opt"><input type="radio" name="fit" value="fit" class="st-seg__input">Larger when short</label>
       </div></div>
     <div class="st-switch-row"><button type="button" role="switch" aria-checked="false" class="st-switch" id="autoSw"><span class="st-switch__thumb"></span></button><label for="autoSw" class="st-check__label">Advance slides automatically<span class="st-check__desc">Each slide moves on after the time it takes to read it.</span></label></div>
-    <p class="sample" lang="en">A comfortable page holds about sixty-five characters to the line, with enough space between lines that the eye finds the next one without searching.</p>
+    <div class="set"><span class="st-field__label" id="lNotePos">Note button</span>
+      <div class="st-seg" role="radiogroup" aria-labelledby="lNotePos" id="segNotePos">
+        <label class="st-seg__opt"><input type="radio" name="notepos" value="bottom" class="st-seg__input">Bottom right</label>
+        <label class="st-seg__opt"><input type="radio" name="notepos" value="top" class="st-seg__input">Top bar</label>
+      </div></div>
     <button type="button" class="st-btn st-btn--primary" id="setDone" style="align-self:flex-start">Done</button>
   </div>
 </div>
