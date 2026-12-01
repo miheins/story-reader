@@ -122,19 +122,22 @@ textarea::placeholder,input::placeholder{color:var(--muted)}
 /* ---------- Reader (story) ---------- */
 .reader{position:fixed;inset:0;z-index:20;background:var(--stagebg);overflow:hidden}
 /* Drawer: the article springs up from below to 20px under the top (12px on a phone) as a card with rounded top
-   corners; the list behind blurs and shrinks back a little. Closing drops it quickly and the list grows back a beat later. */
-.reader{top:20px;bottom:0;left:0;right:0;margin:0 auto;width:min(calc(100% - 32px),max(900px,84vw));border-radius:24px 24px 0 0;
-  box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 10%,transparent),0 -12px 60px color-mix(in srgb,var(--text) 14%,transparent);
-  transform:translateY(calc(100% + 40px));transition:transform .6s cubic-bezier(.55,0,.85,.35)}
-.reader.open{transform:none;transition:transform 1.1s cubic-bezier(.22,1,.36,1)}
+   corners while the list behind blurs and shrinks back; then the card grows to fill the screen. Closing drops it
+   quickly and the list grows back a beat later. The reader keeps its full-screen size throughout (the card shape is a
+   clip and a shift), so the slides never re-lay out while it moves. */
+.reader{--cx:max(16px,calc((100% - max(900px,84vw)) / 2));--cy:20px;--cr:24px;
+  transform:translateY(calc(100% + 40px));clip-path:inset(0 var(--cx) 0 var(--cx) round var(--cr) var(--cr) 0 0);
+  transition:transform .6s cubic-bezier(.55,0,.85,.35),clip-path .6s cubic-bezier(.55,0,.85,.35)}
+.reader.open{transform:translateY(var(--cy));transition:transform 1.1s cubic-bezier(.22,1,.36,1),clip-path 1.1s cubic-bezier(.22,1,.36,1)}
+.reader.open.full{transform:none;clip-path:inset(0 0 0 0 round 0);transition:transform .6s cubic-bezier(.22,1,.36,1),clip-path .6s cubic-bezier(.22,1,.36,1)}
 .reader.drag{transition:none}
 .reader.closing[hidden],.rdim.closing[hidden]{display:block!important;pointer-events:none}
-@media (max-width:599px){.reader{width:calc(100% - 12px);top:12px;border-radius:18px 18px 0 0}}
+@media (max-width:599px){.reader{--cx:6px;--cy:12px;--cr:18px}}
 .rdim{position:fixed;inset:0;z-index:19;background:transparent;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transition:opacity .7s ease}
 .rdim.open{opacity:1;transition:opacity 1.1s cubic-bezier(.22,1,.36,1)}
 #lib{transition:transform .9s cubic-bezier(.22,1,.36,1) .25s}
 html.rback #lib{transform:scale(.93);transition:transform 1.1s cubic-bezier(.22,1,.36,1)}
-@media (prefers-reduced-motion:reduce){.reader,.reader.open,.rdim,.rdim.open,#lib,html.rback #lib{transition:none!important}html.rback #lib{transform:none}}
+@media (prefers-reduced-motion:reduce){.reader,.reader.open,.reader.open.full,.rdim,.rdim.open,#lib,html.rback #lib{transition:none!important}html.rback #lib{transform:none}}
 .frame{position:absolute;top:0;bottom:0;left:50%;width:min(100%,56.25vh);width:min(100%,56.25dvh);transform:translateX(-50%);background:var(--bg);overflow:hidden;transition:transform .25s ease,opacity .25s ease}
 .frame.vdrag{transition:none}
 .frame.enter{animation:enter .32s cubic-bezier(.2,.7,.2,1)}
@@ -2359,19 +2362,20 @@ function route(){
 window.addEventListener('popstate',route);
 window.addEventListener('hashchange',route);
 
-var RCT=0;const RMOT=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
+var RCT=0,RFT=0;const RMOT=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
 function drawer(on){
   const dim=$('#rdim'),root=document.documentElement;
   if(on){
     if(!reader.hidden&&reader.classList.contains('open'))return;
-    clearTimeout(RCT);reader.classList.remove('closing','drag');dim.classList.remove('closing');reader.style.transform='';dim.style.opacity='';
+    clearTimeout(RCT);clearTimeout(RFT);reader.classList.remove('closing','drag');dim.classList.remove('closing');reader.style.transform='';dim.style.opacity='';
     const lib=$('#lib'),r=lib.getBoundingClientRect();lib.style.transformOrigin=`${innerWidth/2-r.left}px ${innerHeight/2-r.top}px`;   /* shrink about the middle of the screen */
     reader.hidden=dim.hidden=false;reader.getBoundingClientRect();
-    requestAnimationFrame(()=>{reader.classList.add('open');dim.classList.add('open');root.classList.add('rback')});
+    requestAnimationFrame(()=>{reader.classList.add('open');dim.classList.add('open');root.classList.add('rback');
+      RFT=setTimeout(()=>{if(!reader.hidden)reader.classList.add('full')},RMOT()?750:0)});   /* once it has nearly settled, fill the screen */
   }else{
     if(reader.hidden)return;
     reader.classList.add('closing');dim.classList.add('closing');reader.classList.remove('drag');reader.style.transform='';dim.style.opacity='';
-    reader.classList.remove('open');dim.classList.remove('open');root.classList.remove('rback');
+    clearTimeout(RFT);reader.classList.remove('open','full');dim.classList.remove('open');root.classList.remove('rback');
     reader.hidden=dim.hidden=true;   /* hidden at once for the app's logic; .closing keeps it on screen while it drops */
     RCT=setTimeout(()=>{reader.classList.remove('closing');dim.classList.remove('closing')},RMOT()?750:0);
   }
