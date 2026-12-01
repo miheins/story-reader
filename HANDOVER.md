@@ -181,3 +181,7 @@ Start a conversation, attach or link this repository, and say: *"Read HANDOVER.m
 - Client: a list opened without the phrase has `l.open=true` and no entry in `SBK`; `sbOnline()` includes it for pulls, `sbPushList` skips it; `sbReadOnly(l)`. `notesLocked(listId)` opens the unlock sheet in 'write' mode before any note or Remember.
 - Unlock sheet modes (`openUnlock(ref, mode)`): 'open' (name + phrase), 'link' (phrase only, neutral, no list name), 'write' (phrase to add notes).
 - Start page: `#start`, `openStart()/closeStart()`, shown automatically on a first visit (`FIRST_VISIT`: nothing saved on the device) when Supabase is configured.
+
+## Reader drawer
+- Opening an article: the reader (`#reader`) is a card that springs up from below to 20px under the top (12px on phones), 1.1s ease-out; the list behind blurs (`#rdim`, also closes on click) and `#lib` shrinks to 93% about the middle of the screen (`html.rback`). Closing drops it in .6s (ease-in) and the list grows back a beat later. Swiping down pulls the whole drawer; past 110px it closes.
+- `drawer(on)` inside `showReader`. On close, `reader.hidden` is set at once (the app's logic reads it) while `.closing` keeps it on screen for 750ms. Reduced motion: no animation.
